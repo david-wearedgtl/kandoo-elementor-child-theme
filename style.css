@@ -1,0 +1,1445 @@
+/* Theme Name: Kandoo Adventure
+Description: Kandoo Adventure Wordpress Theme
+Author: We Are Digital
+Author URI: www.wearedgtl.co.uk
+Template: hello-elementor
+Version: 1.0
+Text Domain: hello-elementor-child
+License: GNU General Public License v3 or later.
+License URI: https://www.wearedgtl.co.uk
+*/
+
+/* Branded CSS Colors */
+:root {
+    --brand-primary: #f47a2a;      /* Kandoo Orange */
+    --brand-dark: #0f1923;         /* Deep Navy/Black */
+    --brand-bg-cream: #faf7f2;     /* Mega Menu Background */
+    --brand-map-fill: #efdbc8;     /* Map Region Color */
+    --brand-map-hover-fill: #d6c4b4; /* Map Hover Color */
+    --brand-white: #ffffff;
+    --brand-black: #000;
+    --brand-breadcrumb: grey;
+    --brand-grey: grey;
+    --brand-filter-bg: #dbd9d2;
+}
+
+body {
+    font-family: "HK Grotesk",Arial,Helvetica,sans-serif;
+    font-size: 14px;
+    color: #383e3a;
+    line-height: 1.5;
+    -webkit-text-size-adjust: none;
+}
+
+/* Breadcrumbs */
+.breadcrumbs span,
+.breadcrumbs span a {
+    color: var(--brand-breadcrumb);
+    text-transform: uppercase;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+/* Kandoo custom styles here */
+.header-logo {
+    fill: var(--brand-white);
+    width: 144px;
+    height: 45px;
+}
+.header-logo:hover {
+    fill: var(--brand-dark);
+}
+.header-heart {
+    width: 30px;
+    height: 30px;
+    fill: var(--brand-white);
+}
+.header-heart:hover {
+    fill: var(--brand-dark);
+}
+
+.header-currencies .link {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+.header-currencies .link svg {
+    margin-right: 10px;
+}
+.header-currencies .link span {
+    color: var(--brand-white);
+}
+.header-currencies .link.is-select {
+    display: none;
+}
+.header-currencies > .link.is-toggle::after {
+    content: ">";
+    font-family: monospace;
+    transform: rotate(90deg);
+    margin-left: 10px;
+    color: var(--brand-white);
+}
+
+.footer-logo {
+    fill: var(--brand-white);
+}
+
+#scrollTop {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 50px;
+    height: 50px;
+    font-size: 25px;
+    line-height: 1;
+    background-color: var(--brand-white);
+    color: #111;
+    border: solid 1px var(--brand-white);
+    border-radius: 50%;
+    transition: all .25s;
+    cursor: pointer;
+}
+#scrollTop > .icon {
+    transform: rotate(90deg);
+}
+#scrollTop:hover {
+    background-color: #111;
+    color: var(--brand-primary);
+    border-color: var(--brand-primary);
+    fill: var(--brand-primary);
+}
+
+.front-footer-social-icons .elementor-icon:hover svg path {
+    fill: var(--brand-primary);
+}
+
+.flat-home-intro {
+    position: relative;
+    margin-top: 100px;
+}
+
+.flat-home-intro::after {
+    content: "";
+    display: block;
+    position: absolute;
+    right: 0;
+    top: 200px;
+    width: 80%;
+    height: 80%;
+    background: url(/wp-content/img/flat-home-intro-map.png) no-repeat right center transparent;
+    background-size: contain;
+}
+
+.front-footer-our-trips ul.elementor-nav-menu {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.front-footer-our-trips ul.elementor-nav-menu li {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+@media (max-width: 767px) {
+    .front-footer-our-trips ul.elementor-nav-menu {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* --- Mega Menu & Dynamic Header Logic --- */
+
+/* 1. Active Item Border */
+.e-n-menu-item .e-n-menu-title-text{
+    padding-bottom: 5px;
+}
+.e-n-menu-item:has(.e-n-menu-content.e-active) .e-n-menu-title-text {
+    border-bottom: 2px solid var(--brand-dark);
+    padding-bottom: 3px;
+}
+
+/* 2. Header Background Toggle */
+header:has(.e-n-menu-content.e-active) {
+    background-color: var(--brand-bg-cream) !important;
+    /*transition: background-color 0.3s ease;*/
+}
+
+/* 3. Text and SVG Color Flip to Dark */
+header:has(.e-n-menu-content.e-active) .e-n-menu-title-text,
+header:has(.e-n-menu-content.e-active) .e-n-menu-dropdown-icon svg,
+header:has(.e-n-menu-content.e-active) .header-currencies .link span,
+header:has(.e-n-menu-content.e-active) .header-currencies > .link.is-toggle::after {
+    color: var(--brand-dark) !important;
+    fill: var(--brand-dark) !important;
+}
+
+/* 4. Logo and Icons Flip to Dark */
+header:has(.e-n-menu-content.e-active) .header-logo,
+header:has(.e-n-menu-content.e-active) .header-heart,
+header:has(.e-n-menu-content.e-active) .elementor-widget-theme-site-logo svg {
+    fill: var(--brand-dark) !important;
+}
+
+/* World map */
+.is_destinations .elementor-element.worldmap svg {
+    width: 100% !important;
+    height: auto;
+}
+
+.is_destinations .elementor-element.worldmap svg .region path {
+    fill: var(--brand-map-fill);
+    transition: fill .25s ease;
+    cursor: pointer;
+}
+
+.is_destinations .elementor-element.worldmap svg .region:hover path {
+    fill: var(--brand-map-hover-fill);
+}
+
+/* Experience Grid */
+/* Container */
+.mega-menu-grid {
+    width: 1160px;
+    margin: 30px auto 50px;
+    background-color: transparent;
+}
+
+/* Flex layout for Experiences Grid List*/
+.mega-menu-grid .list {
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-orient: horizontal;
+    -webkit-box-direction: normal;
+    -ms-flex-flow: row wrap;
+    flex-flow: row wrap;
+    -webkit-box-pack: justify;
+    -ms-flex-pack: justify;
+    justify-content: space-between;
+    padding:0;
+}
+
+/* List item */
+.mega-menu-grid .list .theme {
+    list-style: none;
+    position: relative;
+}
+
+/* Link layout */
+.mega-menu-grid .list .theme .link {
+    width: 180px;
+    display: flex;
+    align-items: center;
+    text-decoration: none; /* optional but usually desired */
+}
+
+/* Icon */
+.mega-menu-grid .list .theme .link svg {
+    width: 60px;
+    height: 60px;
+    padding: 10px;
+    color: var(--brand-dark);
+    background-color: var(--brand-bg-cream);
+    border-radius: 50%;
+    -webkit-transition: background-color .25s;
+    -o-transition: background-color .25s;
+    transition: background-color .25s;
+    vertical-align: middle;
+    display: block;
+    /*margin: 0 auto 10px auto; !* Centers it and adds space below *!*/
+    overflow: visible !important; /* Prevents the "edges" from clipping */
+}
+.mega-menu-grid .list .theme .link svg path,
+.mega-menu-grid .list .theme .link svg circle,
+.mega-menu-grid .list .theme .link svg polygon {
+    vector-effect: non-scaling-stroke; /* Keeps lines clean when scaling */
+}
+
+/* Text */
+.mega-menu-grid .list .theme .link .experience-name {
+    margin-left: 10px;
+    max-width: 170px;
+    font-family: "Plaid XL", Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    line-height: 1.25;
+    color: var(--brand-dark);
+    text-align: left;
+}
+
+/* hover on the LI (theme item) */
+.mega-menu-grid .theme:hover .link svg {
+    background-color: var(--brand-dark);
+    color: var(--brand-white);
+    fill: var(--brand-white);
+}
+.filter .link.hovertip {
+    position:relative;
+}
+
+.filter .hovertip-content {
+    max-width: 300px;
+    position: absolute;
+    -webkit-box-shadow: 2px 2px 10px 1px rgba(0,0,0,.25);
+    box-shadow: 2px 2px 10px 1px rgba(0,0,0,.25);
+    z-index: 10;
+    -webkit-transition: opacity .25s;
+    -o-transition: opacity .25s;
+    transition: opacity .25s;
+    -webkit-transition: visibility 0s linear .25s,opacity .25s ease 0s;
+    -o-transition: visibility 0s linear .25s,opacity .25s ease 0s;
+    transition: visibility 0s linear .25s,opacity .25s ease 0s;
+    visibility: hidden;
+    opacity: 0;
+    text-align: left;
+}
+
+.filter .hovertip-content.is-active {
+    visibility: visible !important;
+    opacity: 1 !important;
+    transition: opacity .25s ease 0s !important; /* Remove the visibility delay */
+    display: block !important;
+}
+
+.filter .hovertip-content .heading {
+    padding: 15px;
+    background-color: #0f1923;
+    color: #faf7f2;
+}
+/* text (bottom half) */
+.filter .hovertip-content .content {
+    padding: 15px;
+    background-color: #fff;
+}
+
+
+.mega-menu-experience-list .see-all-experiences:hover a {
+    border-color: var(--brand-primary)!important;
+}
+
+.region path {
+    transition: fill 0.3s ease;
+}
+
+
+#continent-selector .elementor-icon-list-item {
+    cursor: pointer;
+    list-style: none;
+    margin: 0 20px 20px 0;
+    position: relative;
+}
+
+/* Show the arrow when active */
+.continent-nav-item {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between; /* Pushes text to left, arrow to far right */
+    position: relative;
+    width: 100%;
+}
+.continent-nav-item.active-continent {
+    position: relative;
+}
+.continent-nav-item .elementor-icon-list-text {
+    flex-grow: 1;
+    position: relative;
+}
+
+.continent-nav-item.active-continent::after {
+    content: '>';
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    -webkit-transform: translateY(-50%);
+    -ms-transform: translateY(-50%);
+    transform: translateY(-50%);
+}
+
+#continent-selector .elementor-icon-list-item span {
+    font-family: "Plaid XL",Arial,Helvetica,sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    line-height: 1.25;
+    font-size: 18px;
+    color: var(--brand-dark);
+    -webkit-transition: color .25s;
+    -o-transition: color .25s;
+    transition: color .25s;
+}
+#continent-selector .elementor-icon-list-item:hover span {
+    color: var(--brand-primary);
+}
+
+#subdestination-selector-container {
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-orient: vertical;
+    -webkit-box-direction: normal;
+    -ms-flex-flow: column wrap;
+    flex-flow: column wrap;
+    -webkit-box-pack: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+}
+.destinations-sub-list {
+    padding-left:0!important;
+}
+.destinations-sub-list .elementor-icon-list-item {
+    cursor: pointer;
+    list-style: none;
+    margin: 0 0 10px 0;
+}
+
+.destinations-sub-list .elementor-icon-list-item span {
+    -webkit-transition: color .25s;
+    -o-transition: color .25s;
+    transition: color .25s;
+    color: var(--brand-breadcrumb);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+#mega-menu-destinations-wrapper {
+    min-height: 200px;
+}
+
+.mega-menu-grid .tip.hovertip-content {
+    width: 220px;
+    margin-top: 10px;
+    transform: translateX(10px);
+    position: absolute;
+    box-shadow: 2px 2px 10px 1px rgba(0,0,0,.25);
+    z-index: 10;
+
+    opacity: 0;
+    visibility: hidden;
+
+    transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+
+    text-align: left;
+    pointer-events: none;
+}
+
+.mega-menu-grid .tip.hovertip-content img {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+    display: block;
+}
+
+.mega-menu-grid .tip.hovertip-content .catchline {
+    padding: 15px;
+    background-color: #0f1923;
+    color: #faf7f2;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.mega-menu-grid .theme:hover .hovertip-content {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 0.25s ease, visibility 0s linear 0s;
+}
+
+.mega-menu-grid .tip.hovertip-content {
+    transform: translate(10px, 5px);
+}
+
+.mega-menu-grid .theme:hover .hovertip-content {
+    transform: translate(10px, 0px);
+}
+
+
+@media (min-width: 500px) {
+    .mega-menu-grid .list {
+        -webkit-box-pack: space-evenly;
+        -ms-flex-pack: space-evenly;
+        justify-content: space-evenly;
+    }
+    .mega-menu-grid .list .theme {
+        margin: 20px 10px;
+    }
+    .mega-menu-grid .list .theme .link {
+        width: 240px;
+    }
+    .mega-menu-grid .list .theme .link svg {
+        width: 70px;
+        height: 70px;
+    }
+    .mega-menu-grid .list .theme .link svg {
+        background-color: var(--brand-white);
+    }
+    .mega-menu-grid .theme:hover .link svg {
+        background-color: var(--brand-black);
+        color: var(--brand-white);
+        fill: var(--brand-white);
+    }
+}
+@media (min-width: 1160px) {
+    .flat-home-intro {
+        margin-top: 70px;
+        padding: 100px 0;
+    }
+    .flat-home-intro::after {
+        background-position: right top;
+    }
+    .mega-menu-grid .list {
+        margin-left: 0;
+        margin-right: 0;
+    }
+}
+@media (min-width: 1280px) {
+
+    #continent-selector-container {
+        -ms-flex-preferred-size: auto;
+        flex-basis: auto;
+        display: -webkit-box;
+        display: -ms-flexbox;
+        display: flex;
+        -webkit-box-orient: vertical;
+        -webkit-box-direction: normal;
+        -ms-flex-flow: column nowrap;
+        flex-flow: column nowrap;
+        -webkit-box-pack: center;
+        -ms-flex-pack: center;
+        justify-content: center;
+    }
+
+    #continent-selector {
+        -ms-flex-preferred-size: auto;
+        flex-basis: auto;
+        display: -webkit-box;
+        display: -ms-flexbox;
+        display: flex;
+        -webkit-box-orient: vertical;
+        -webkit-box-direction: normal;
+        -ms-flex-flow: column nowrap;
+        flex-flow: column nowrap;
+        -webkit-box-pack: center;
+        -ms-flex-pack: center;
+        justify-content: center;
+    }
+    #continent-selector .elementor-icon-list-item {
+        margin: 0 0 20px;
+    }
+
+    #subdestination-selector-container-selector-container {
+        -ms-flex-preferred-size: auto;
+        flex-basis: auto;
+        /* padding-left: 40px;*/
+    }
+
+    .continent-nav-item.active-continent::after {
+        margin-left: 35px;
+    }
+}
+@media (min-width: 1400px) {
+    .flat-home-intro .slideshow .image-carousel::after {
+        content: url(/wp-content/img/flat-home-circle-passionate.png);
+        display: block;
+        width: 140px;
+        height: 140px;
+        position: absolute;
+        top: -70px;
+        right: -70px;
+        z-index:10;
+        -webkit-animation: flat-home-rotate 30s infinite linear;
+        animation: flat-home-rotate 30s infinite linear;
+    }
+}
+
+/* Animations */
+@keyframes flat-home-rotate {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Webkit syntax for older Safari/Chrome versions */
+@-webkit-keyframes flat-home-rotate {
+    from {
+        -webkit-transform: rotate(0deg);
+    }
+    to {
+        -webkit-transform: rotate(360deg);
+    }
+}
+
+/* Filters and Results */
+.evo_filter_submit,
+.evo_sort_btn {
+    display: none !important;
+}
+.travel-search-engine-form .filter {
+    margin-bottom: 25px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 15px;
+}
+.travel-search-engine-form .filter:first-child {
+    margin-top: 0;
+}
+
+.travel-search-engine-form .filter.is-special .list .item .link {
+    display: inline-block;
+    vertical-align: super;
+    margin-left: 2px;
+}
+.travel-search-engine-form .filter.is-special .list .item .link .icon {
+    width: 16px;
+    height: 16px;
+    display: inline-block;
+    vertical-align: middle;
+}
+.travel-search-engine-form .reset .link {
+    padding: 20px 40px;
+    background-color: var(--brand-white);
+    color: var(--brand-dark);
+    border: 1px solid currentColor;
+    -webkit-transition: all .25s;
+    -o-transition: all .25s;
+    transition: all .25s;
+    -webkit-transition-property: background-color,color;
+    -o-transition-property: background-color,color;
+    transition-property: background-color,color;
+}
+.travel-search-engine-form .reset .link:hover {
+    background-color: var(--brand-dark);
+    color: var(--brand-white);
+    transition-duration: .25s;
+}
+
+.front-components-x-month {
+    position: relative;
+    -webkit-transition: border-color .25s;
+    -o-transition: border-color .25s;
+    transition: border-color .25s;
+    border-color: var(--brand-white);;
+    border-radius: 0;
+}
+.front-components-x-month .selector {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 100%;
+    min-width: 100%;
+    margin-top: 1px;
+    padding: 15px;
+    background-color: var(--brand-white);;
+    -webkit-box-shadow: 0 1px 5px rgba(0,0,0,.25);
+    box-shadow: 0 1px 5px rgba(0,0,0,.25);
+    z-index: 1;
+}
+.front-components-x-month.xmonth.is-active .selector {
+    display: block;
+}
+.front-components-x-month .selector .calendar {
+    display: table;
+    table-layout: fixed;
+}
+.front-components-x-month .selector .calendar .row {
+    display: table-row;
+}
+.front-components-x-month .selector .calendar .row .month {
+    display: table-cell;
+    padding: 5px;
+    text-align: center;
+}
+.front-components-x-month .selector .calendar .row .month .label {
+    display: block;
+    padding: 5px;
+    min-width: 100px;
+    border: 1px solid var(--brand-filter-bg);
+    border-radius: 4px;
+    cursor: pointer;
+    -webkit-transition: .25s all;
+    -o-transition: .25s all;
+    transition: .25s all;
+    -webkit-transition-property: background-color,border-color,color;
+    -o-transition-property: background-color,border-color,color;
+    transition-property: background-color,border-color,color;
+}
+.front-components-x-month .selector .calendar .row .month.is-selected .label,
+.front-components-x-month .selector .calendar .row .month .label:hover {
+    background-color: var(--brand-primary);
+    border-color: var(--brand-primary);
+    color: var(--brand-white);
+}
+
+.front-components-x-month .main {
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-orient: vertical;
+    -webkit-box-direction: normal;
+    -ms-flex-flow: column nowrap;
+    flex-flow: column nowrap;
+    -webkit-box-pack: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+    height: 100%;
+    background-color: var(--brand-white);;
+    cursor: pointer;
+    position: relative;
+    font-size: 12px;
+    padding: 15px;
+}
+
+.front-components-x-month .main .value {
+    display: block;
+    line-height: 1.25;
+    white-space: nowrap;
+    font-weight: 700;
+    min-width: 120px;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+.front-components-x-month .main.has-label .label {
+    display: block;
+    color: var(--brand-breadcrumb);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 11px;
+    line-height: 1.25;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.filter-title {
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: #333;
+    text-transform: uppercase;
+    font-size: 12px;
+}
+
+.travel-search-engine-form ul.list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.travel-search-engine-form .item {
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.travel-search-engine-form label {
+    cursor: pointer;
+    /*display: flex;*/
+    align-items: center;
+}
+
+.travel-search-engine-form input[type="checkbox"] {
+    margin-right: 10px;
+}
+.trip-card .destination-title {
+    color: var(--brand-primary);
+    text-transform: uppercase;
+    font-weight: 700;
+    font-size: 18px;
+}
+.filter-title {
+    cursor: pointer;
+    position: relative;
+    padding-right: 20px;
+    user-select: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Add a chevron using CSS */
+.filter-title::after {
+    content: '▲'; /* Or use an SVG icon */
+    font-size: 10px;
+    transition: transform 0.3s ease;
+    color: #ccc;
+}
+
+.filter-title.is-closed::after {
+    transform: rotate(180deg);
+}
+
+/* Optional: spacing fix */
+.filter ul.list, .filter .xmonth {
+    margin-top: 10px;
+}
+
+/* Flickity Slider on Destinations */
+.travel-guide-area-summary-place {
+    width: 100%;
+}
+.travel-guide-area-summary-place .photo {
+    margin-bottom: 20px;
+}
+.travel-guide-area-summary-place .photo img {
+    max-width: 100%;
+    object-fit: cover;
+    height: 100%;
+}
+.travel-guide-area-summary-place .text {
+    color: var(--brand-grey);
+}
+
+.travel-guide-area-summary .places .actions.is-visible {
+    display: block;
+}
+
+.travel-guide-area-summary .places .actions {
+    display: none;
+    margin-top: 10px;
+    text-align: center;
+}
+
+.travel-guide-area-summary .places .actions .action.is-disabled {
+    background-color: #ddd;
+    pointer-events: none;
+}
+.travel-guide-area-summary .places .actions .action {
+    background-color: #f47a2a;
+    color: #fff;
+    border-radius: 50%;
+    line-height: 1;
+    -webkit-transition: .25s background-color;
+    -o-transition: .25s background-color;
+    transition: .25s background-color;
+}
+.travel-guide-area-summary .places .actions .action {
+    display: inline-block;
+    width: 40px;
+    height: 40px;
+    padding: 10px;
+    margin: 0 5px;
+}
+.travel-guide-area-summary .places .actions .action .icon {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+@media (min-width: 750px) {
+    .travel-guide-area-summary-place {
+        display: -webkit-box;
+        display: -ms-flexbox;
+        display: flex;
+        -webkit-box-orient: horizontal;
+        -webkit-box-direction: normal;
+        -ms-flex-flow: row nowrap;
+        flex-flow: row nowrap;
+    }
+    .travel-guide-area-summary-place .photo {
+        -webkit-box-flex: 0;
+        -ms-flex: none;
+        flex: none;
+        width: 318.5px;
+        height: 397.6px;
+        margin-bottom: 0;
+        margin-right: 40px;
+    }
+    .travel-guide-area-summary-place .text {
+        -webkit-box-flex: 1;
+        -ms-flex: 1;
+        flex: 1;
+        overflow: auto;
+        max-width: 525px;
+        margin: 0 auto;
+    }
+    .travel-guide-area-summary .places .actions {
+        text-align: right;
+    }
+    .travel-guide-area-summary .places .actions .action {
+        margin: 0 0 0 10px;
+    }
+}
+@media (min-width: 1160px) {
+    .travel-guide-area-summary-place {
+        -webkit-box-align: center;
+        -ms-flex-align: center;
+        align-items: center;
+    }
+
+    .travel-guide-area-summary-place .photo {
+        width: 455px;
+        height: 568px;
+    }
+}
+
+/* Mosiac Gallery */
+
+.travel-guide-area-summary-photos .inner .mosaic-grid {
+    display: -webkit-inline-box;
+    display: -ms-inline-flexbox;
+    display: inline-flex;
+    -webkit-box-orient: horizontal;
+    -webkit-box-direction: normal;
+    -ms-flex-flow: row nowrap;
+    flex-flow: row nowrap;
+    list-style: none;
+}
+
+.travel-guide-area-summary-photos .inner .mosaic-grid .mosaic-item {
+    margin-left: 20px;
+    position: relative;
+}
+.travel-guide-area-summary-photos .inner .mosaic-grid .mosaic-item .link {
+    display: block;
+}
+@media (min-width: 1160px) {
+    .travel-guide-area-summary-photos .inner .mosaic-grid {
+        display: grid;
+        grid-template-columns: repeat(4,1fr);
+        gap: 16px 16px;
+        padding-left: 0;
+    }
+    .travel-guide-area-summary-photos .inner .mosaic-grid .mosaic-item {
+        margin-left: 0;
+        width: 278px;
+        height: 170px;
+    }
+    .travel-guide-area-summary-photos .inner .mosaic-grid .mosaic-item.is-2x2 {
+        grid-row-start: span 2;
+        grid-column-start: span 2;
+        width: calc(2*var(--travel-guide-area-summary-photos-item-width) + 16px);
+        height: calc(2*var(--travel-guide-area-summary-photos-item-height) + 16px);
+    }
+    .travel-guide-area-summary-photos .inner .mosaic-grid .mosaic-item .link {
+        width: 100%;
+    }
+    .travel-guide-area-summary-photos .inner .mosaic-grid .mosaic-item.is-1x2 {
+        grid-row-start: span 2;
+        height: calc(2*var(--travel-guide-area-summary-photos-item-height) + 16px);
+    }
+}
+
+.time {
+    font-family: "Plaid XL",Arial,Helvetica,sans-serif;
+    font-size: 10px;
+    color: #383e3a;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    line-height: 1.25;
+    font-size: 12px;
+    width: 140px;
+    height: 140px;
+    margin: 40px auto;
+    position: relative;
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+    -webkit-box-pack: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+}
+.time #travel-guide-area-practical-localtime {
+    font-family: "Plaid XL",Arial,Helvetica,sans-serif;
+    font-size: 10px;
+    color: #383e3a;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    line-height: 1.25;
+    font-size: 12px;
+    font-weight: 700;
+}
+.time::before {
+    content: url(/wp-content/img/travel-guide-area-practical-intro-time-circle.png);
+    width: 100%;
+    height: 100%;
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 0;
+    -webkit-animation: travel-guide-area-practical-time-rotate 30s infinite linear;
+    animation: travel-guide-area-practical-time-rotate 30s infinite linear;
+}
+@media (min-width: 1160px) {
+    .time {
+        margin: 40px 0 40px 10px;
+    }
+}
+@keyframes travel-guide-area-practical-time-rotate {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@-webkit-keyframes travel-guide-area-practical-time-rotate {
+    from {
+        -webkit-transform: rotate(0deg);
+    }
+    to {
+        -webkit-transform: rotate(360deg);
+    }
+}
+.phrase-list {
+    list-style: square outside none;
+    padding-left: 20px;
+    overflow: hidden;
+}
+.phrase-list li {
+    font-family: "HK Grotesk",Arial,Helvetica,sans-serif;
+    margin-bottom: 10px;
+    color: grey;
+    font-size:14px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+.phrase-list li b {
+    font-weight: 700;
+}
+.phrase-list li::marker {
+    color: #f47a2a;
+}
+
+ /*Destination About Tab Links */
+/* Container Setup - Remove 'table' and use Flex */
+.travel-guide-tablinks-nav ul {
+    display: flex !important;
+    justify-content: space-between;
+    gap: 15px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+/* List Item - The Anchor */
+.travel-guide-tablinks-nav li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 !important;
+}
+
+/* 3. The Link - Control the Hit Area */
+.travel-guide-tablinks-nav li a {
+    position: relative;
+    display: inline-block;
+    padding: 20px 0; /* Padding on top/bottom, 0 on sides to match text width */
+    color: #0f1923;
+    font-weight: 700;
+    text-decoration: none;
+    transition: color .25s;
+    /* This ensures the 'after' element matches the TEXT width exactly */
+}
+
+/* 4. The Underline - Persistent Setup */
+.travel-guide-tablinks-nav li a::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    height: 4px;
+    background-color: #f47a2a;
+    width: 0;
+    /* Anchor to left by default for the 'In' animation */
+    left: 0;
+    right: auto;
+    transition: width 0.4s ease-out;
+}
+
+/* 5. Hover Effect: Grow from Left */
+.travel-guide-tablinks-nav li:hover a::after {
+    width: 100%;
+}
+
+/* 6. Mouse Out Effect: Shrink to Right */
+/* This prevents the flicker: we only change anchor on NOT hover */
+.travel-guide-tablinks-nav li a::after {
+    left: auto;
+    right: 0;
+    transition: width 0.3s ease-in;
+}
+
+/* 7. Hover Reset: Flip back to Left instantly so it grows from the start */
+.travel-guide-tablinks-nav li:hover a::after {
+    left: 0;
+    right: auto;
+    width: 100%;
+    transition: width 0.4s ease-out;
+}
+
+/* 8. Active State */
+.travel-guide-tablinks-nav li.is-active a::after {
+    width: 100%;
+    left: 0;
+    right: 0;
+    transition: none;
+}
+
+/* 9. Mobile/Desktop Spacing Fix */
+@media (max-width: 767px) {
+    .travel-guide-tablinks-nav ul {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
+
+
+/* Seasons */
+.travel-guide-area-period .seasons {
+    margin-top: 70px;
+    padding-left:0;
+}
+.travel-guide-area-period .seasons .season {
+    margin: 0 auto 50px;
+}
+.travel-guide-area-period-season {
+    max-width: 540px;
+    list-style: none;
+}
+.travel-guide-area-period-season .photo img {
+    max-width: 100%;
+}
+.travel-guide-area-period-season .heading {
+    margin: 10px 0;
+    font-family: "Plaid XL",Arial,Helvetica,sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    line-height: 1.25;
+    font-size: 16px;
+    color: var(--brand-dark);
+}
+.travel-guide-area-period-season .descr {
+    color: grey;
+}
+@media (min-width: 750px) {
+    .travel-guide-area-period .seasons {
+        display: -webkit-box;
+        display: -ms-flexbox;
+        display: flex;
+        -webkit-box-orient: horizontal;
+        -webkit-box-direction: normal;
+        -ms-flex-flow: row wrap;
+        flex-flow: row wrap;
+        -webkit-box-pack: justify;
+        -ms-flex-pack: justify;
+        justify-content: space-between;
+    }
+    .travel-guide-area-period .seasons .season {
+        width: 48%;
+        margin: 0 0 50px;
+    }
+}
+
+/* Climates and Temperatures */
+.climate-list {
+    list-style: none;
+    padding-left:0;
+}
+.travel-guide-area-period-location {
+    margin:50px 0;
+}
+.travel-guide-area-period-location .heading {
+    margin-bottom: 10px;
+    font-family: "Plaid XL",Arial,Helvetica,sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    line-height: 1.25;
+    font-size: 16px;
+    letter-spacing: 0;
+}
+.travel-guide-area-period-location .table {
+    width: 100%;
+}
+.travel-guide-area-period-location-head-row th {
+    padding: 10px 0;
+    text-align: center;
+    vertical-align: middle;
+    background-color: #0f1923;
+    font-family: "Plaid XL",Arial,Helvetica,sans-serif;
+    font-size: 10px;
+    color: #383e3a;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    line-height: 1.25;
+    color: var(--color-white);;
+}
+table tbody tr:nth-child(2n+1) td, table tbody tr:nth-child(2n+1) th {
+    background-color: hsla(0,0%,50%,.071);
+}
+.travel-guide-area-period-location-data-row td {
+    padding:0;
+}
+.travel-guide-area-period-location-data-row td .temperature {
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+    -webkit-box-pack: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+    height: 50px;
+    background-color: #efdbc8;
+    font-size: 12px;
+    white-space: nowrap;
+}
+.travel-guide-area-period-location-data-row td .precipitation {
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+    -webkit-box-pack: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+    height: 50px;
+    font-size: 12px;
+    position: relative;
+}
+.travel-guide-area-period-location-data-row td .precipitation::before {
+    content: "";
+    display: block;
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: var(--pcpn-height);
+    background-color: #caf0f6;
+    z-index: -1;
+}
+
+/* Holidays and Festivities */
+
+.travel-guide-area-holidays .holidays .list {
+    padding-left: 0;
+}
+.travel-guide-area-holidays .holidays .list .holiday {
+    margin-bottom: 70px;
+    -webkit-column-break-inside: avoid;
+    -moz-column-break-inside: avoid;
+    break-inside: avoid;
+    list-style: none;
+    position: relative;
+    padding-left: 28px;
+}
+.travel-guide-area-holidays .holidays .list .holiday::before {
+    content: url(/wp-content/img/travel-guide-area-period-holiday-bullet.png);
+    display: block;
+    width: 12px;
+    height: 12px;
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+.travel-guide-area-holidays .heading {
+    font-family: "Plaid XL",Arial,Helvetica,sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    line-height: 1.25;
+    font-size: 16px;
+    letter-spacing: 0;
+    margin:0;
+}
+.travel-guide-area-holidays .period {
+    margin: 5px 0;
+    color: var(--color-primary);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+@media (min-width: 750px) {
+    .travel-guide-area-holidays .holidays .list {
+        -webkit-column-count: 2;
+        -moz-column-count: 2;
+        column-count: 2;
+        -webkit-column-gap: 100px;
+        -moz-column-gap: 100px;
+        column-gap: 100px;
+    }
+}
+
+/* Ensure the list is visible when the section is-visible */
+.travel-guide-area-faq .section.is-visible .questions {
+    display: block !important;
+    padding-left:40px;
+}
+
+/* Base list styling */
+.travel-guide-area-faq .questions {
+    list-style: none;
+    padding-left: 0;
+    margin-left: 0;
+}
+
+/* Question spacing */
+.travel-guide-area-faq .question {
+    margin-top: 40px;
+    list-style: none;
+}
+
+/* Target the H3 inside the question li */
+.travel-guide-area-faq .elementor-widget-text-editor .question .heading {
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    line-height: 1.25;
+    color: var(--color-dark);
+    margin-bottom: 10px;
+    display: block;
+}
+
+/* The Arrow Pseudo-element on the heading*/
+.travel-guide-area-faq .elementor-widget-text-editor .question .heading::before {
+    content: "\203a";
+    margin-right: 8px;
+    font-family: monospace;
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--color-dark);
+    vertical-align: middle;
+}
+
+#destination-map {
+    display: block !important;
+    width: 100% !important;
+    height: 500px !important; /* Specific pixel height for testing */
+    min-height: 500px !important;
+    background-color: #f0f0f0 !important; /* Shows a grey box if the div is there */
+    position: relative !important;
+    overflow: visible !important;
+}
+
+/*Experience Archive page */
+.experience-intro-text {
+    /*margin-top: 20px;*/
+    /*margin-left: 20px;*/
+    /*margin-right: 20px;*/
+}
+/*@media (min-width: 1160px) {*/
+/*    .experience-intro-text {*/
+/*        width: 1160px;*/
+/*    }*/
+/*}*/
+/*@media (min-width: 750px) {*/
+/*    .experience-intro-text {*/
+/*        width: 750px;*/
+/*    }*/
+/*}*/
+
+@media (min-width: 500px) {
+    /*.experience-intro-text {*/
+    /*    margin-left: auto;*/
+    /*    margin-right: auto;*/
+    /*    width: 500px;*/
+    /*}*/
+}
+
+@media (min-width: 1160px) {
+    .experience-intro-text {
+        width: auto;
+        max-width: 500px;
+        margin-top: 0;
+        padding: 40px;
+
+        background-color: var(--brand-white);
+        /*position: absolute;*/
+        /*left: calc((100% - 1160px)/ 2);*/
+        bottom: 50px;
+    }
+}
+
+@media (min-width: 1400px) {
+    .experience-intro-text {
+        /*left: calc((100% - 1400px)/ 2);*/
+    }
+}
+
+
+/* Blog Category Filters */
+.blog-filters ul {
+    display: flex !important;
+    justify-content: space-between;
+    gap: 15px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+/* List Item - The Anchor */
+.blog-filters li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 !important;
+}
+
+/* 3. The Link - Control the Hit Area */
+.blog-filters button.e-filter-item {
+    position: relative;
+    display: inline-block;
+    padding: 20px 0; /* Padding on top/bottom, 0 on sides to match text width */
+    color: var(--brand-dark);
+    font-weight: 700;
+    text-decoration: none;
+    transition: color .25s;
+    /* This ensures the 'after' element matches the TEXT width exactly */
+}
+
+/* 4. The Underline - Persistent Setup */
+.blog-filters button.e-filter-item::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    height: 4px;
+    background-color: var(--brand-primary);
+    width: 0;
+    /* Anchor to left by default for the 'In' animation */
+    left: 0;
+    right: auto;
+    transition: width 0.4s ease-out;
+}
+
+/* 5. Hover Effect: Grow from Left */
+.blog-filters button.e-filter-item:hover::after {
+    width: 100%;
+}
+
+/* 6. Mouse Out Effect: Shrink to Right */
+/* This prevents the flicker: we only change anchor on NOT hover */
+.blog-filters button.e-filter-item::after {
+    left: auto;
+    right: 0;
+    transition: width 0.3s ease-in;
+}
+
+/* 7. Hover Reset: Flip back to Left instantly so it grows from the start */
+.blog-filters button.e-filter-item:hover::after {
+    left: 0;
+    right: auto;
+    width: 100%;
+    transition: width 0.4s ease-out;
+}
+
+/* 8. Active State */
+.blog-filters button.e-filter-item[aria-pressed="true"]::after {
+    width: 100%;
+    left: 0;
+    right: 0;
+    transition: none;
+    background-color: var(--brand-primary); /* Optional: ensures the underline color matches your theme */
+}
+
+/* Ensure the base 'after' element exists and is visible */
+.blog-filters button.e-filter-item::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    height: 4px; /* Adjust thickness of the underline */
+    background-color: var(--brand-primary);
+    transition: width 0.3s ease; /* Smooth transition for non-active items */
+}
+
+
