@@ -31,15 +31,12 @@ function hello_elementor_child_scripts_styles()
         get_stylesheet_directory_uri() . '/style.css',
         [
             'hello-elementor-theme-style',
-        ],
-        KANDOO_THEME_VERSION
+        ], 
+        filemtime( get_stylesheet_directory() . '/style.css' )
     );
 
-    if (is_singular('destination')) {
-        wp_enqueue_script('flickity-js', 'https://unpkg.com/flickity@2/dist/flickity.pkgd.min.js', array(), '2.3.0', true);
-        wp_enqueue_style('flickity-css', 'https://unpkg.com/flickity@2/dist/flickity.min.css');
-
-    }
+    wp_enqueue_script('flickity-js', 'https://unpkg.com/flickity@2/dist/flickity.pkgd.min.js', array(), '2.3.0', true);
+    wp_enqueue_style('flickity-css', 'https://unpkg.com/flickity@2/dist/flickity.min.css');
 
 }
 
@@ -159,29 +156,44 @@ add_action('template_redirect', function() {
     }
 });
 
-add_filter( 'wpseo_breadcrumb_links', function( $links ) {
-    // Only target our Custom Post Type
-    if ( is_singular( 'destination' ) ) {
-        $view = get_query_var( 'view' );
-        $post_title = get_the_title();
+add_filter('wpseo_breadcrumb_links', function($links) {
+
+    // --- 1. DESTINATION LOGIC (Existing) ---
+    if ( is_singular('destination') ) {
+        $view = get_query_var('view');
         $post_url = get_permalink();
 
-        // 1. If we are on a sub-view (About or Team), 
-        // we must change the existing "Jordan" item from a 'text' item to a 'link'
         if ( !empty($view) ) {
-            // The last item in the current $links array is usually the current post title
             $last_index = count($links) - 1;
-            $links[$last_index]['url'] = $post_url; // Make Jordan clickable
+            $links[$last_index]['url'] = $post_url; // Make the Destination (e.g. Jordan) clickable
 
-            // 2. Append the specific tab label
             if ( $view === 'guide' ) {
                 $links[] = array( 'text' => 'About the destination' );
             } elseif ( $view === 'team' ) {
                 $links[] = array( 'text' => 'Our local team' );
             }
         }
-        // If no view is set (Our Trips), Yoast naturally ends at "Jordan"
     }
+
+    // --- 2. ABOUT US LOGIC (New) ---
+    if ( is_page() ) {
+        global $post;
+        $parent_id = wp_get_post_parent_id($post->ID);
+
+        if ($parent_id) {
+            $parent_post = get_post($parent_id);
+
+            // Only truncate for specific sub-pages of 'about-us'
+            // We EXCLUDE 'sustainability' and 'our-team' so they keep their full breadcrumb
+            $truncated_pages = ['who-we-are', 'our-story', 'our-trips', 'our-values'];
+
+            if ($parent_post->post_name === 'about-us' && in_array($post->post_name, $truncated_pages)) {
+                // Remove the last item (the sub-page title) so it ends at "About Us"
+                array_pop($links);
+            }
+        }
+    }
+
     return $links;
 });
 
@@ -330,6 +342,763 @@ add_filter('acf/format_value/name=area_in_km_squared', function($value, $post_id
     return $value;
 }, 10, 3);
 
+/**
+ * Shortcode: [get_related_data]
+ * Attributes:
+ * relation_field:  The ACF field on current post
+ * lookup_field:    The field to pull from target
+ * type:            'text' (default), 'image', 'url'
+ * index:           0 (first), 1, 2... or 'last' - used when the relationship is to many objects
+ * filter_slug:     Specific slug to find in the related list (e.g. 'caucasus')
+ * size:            'thumbnail', 'medium', 'large', 'full' (default: 'full')
+ */
+add_shortcode('get_related_data', function($atts) {
+    $a = shortcode_atts(array(
+            'relation_field' => '',
+            'lookup_field'   => '',
+            'type'           => 'text',
+            'index'          => 0, // Default to first
+            'filter_slug'    => '',
+            'size'           => 'full',
+    ), $atts);
+
+    $related = get_field($a['relation_field']);
+    if (empty($related)) return '';
+
+    // Standardize to an Array
+    $related_array = is_array($related) ? $related : array($related);
+
+    // Identify the Target Post
+    $target_post = null;
+
+    if (!empty($a['filter_slug'])) {
+        // Find by Slug (Useful if a post has 5 relations and you need a specific one)
+        foreach ($related_array as $post_obj) {
+            $check_id = is_object($post_obj) ? $post_obj->ID : $post_obj;
+            if (get_post_field('post_name', $check_id) === $a['filter_slug']) {
+                $target_post = $check_id;
+                break;
+            }
+        }
+    } else {
+        // Find by Index
+        if ($a['index'] === 'last') {
+            $target_post = end($related_array);
+        } else {
+            $idx = intval($a['index']);
+            $target_post = isset($related_array[$idx]) ? $related_array[$idx] : null;
+        }
+    }
+
+    if (!$target_post) return '';
+    $target_id = is_object($target_post) ? $target_post->ID : $target_post;
+
+    //  Extract the Data
+    $native = ['post_title', 'post_content', 'post_excerpt', 'post_name'];
+    if (in_array($a['lookup_field'], $native)) {
+        return get_post_field($a['lookup_field'], $target_id);
+    }
+
+    $value = get_field($a['lookup_field'], $target_id);
+
+    // Now handle the values based on data type.
+    if ($a['type'] === 'image') {
+        // An ACF Image Array - use the size parameter or default get the url.
+        if (is_array($value)) {
+            return isset($value['sizes'][$a['size']]) ? $value['sizes'][$a['size']] : $value['url'];
+        }
+        // Numeric ID (explicitly requested as image)
+        if (is_numeric($value)) {
+            $src = wp_get_attachment_image_src($value, $a['size']);
+            return $src ? $src[0] : '';
+        }
+    }
+
+    return $value;
+});
+
+function get_primary_experience_shortcode() {
+    $post_id = get_the_ID();
+    $taxonomy = 'experience';
+
+    // 1. Try Yoast Primary
+    $primary_id = get_post_meta($post_id, '_yoast_wpseo_primary_' . $taxonomy, true);
+
+    // 2. Try Rank Math Primary
+    if (!$primary_id) {
+        $primary_id = get_post_meta($post_id, 'rank_math_primary_' . $taxonomy, true);
+    }
+
+    if ($primary_id) {
+        $term = get_term($primary_id);
+        return $term ? esc_html($term->name) : '';
+    }
+
+    // 3. Fallback to first term if no SEO plugin primary is set
+    $terms = get_the_terms($post_id, $taxonomy);
+    if (!empty($terms) && !is_wp_error($terms)) {
+        return esc_html($terms[0]->name);
+    }
+
+    return '';
+}
+add_shortcode('primary_experience', 'get_primary_experience_shortcode');
+
+function get_trip_level_icon_shortcode($atts) {
+
+    $a = shortcode_atts(array(
+            'field' => 'icon'
+    ), $atts);
+
+    $post_id = get_the_ID();
+    $taxonomy = 'level';
+
+    $terms = get_the_terms($post_id, $taxonomy);
+    if (!empty($terms) && !is_wp_error($terms)) {
+
+        switch ($a['field']) {
+            case 'icon':
+                $level_svg_id = get_field('svg_reference_id','term_'.$terms[0]->term_id);
+                return '<svg class="icon"><use xlink:href="/wp-content/img/svg/icons.svg?v=1773825577#'.$level_svg_id.'"></use></svg>';
+                break;
+            case 'name':
+                return $terms[0]->name;
+                break;
+        }
+    }
+
+    return '';
+}
+add_shortcode('trip_level_icon', 'get_trip_level_icon_shortcode');
+
+function kandoo_home_destinations_slider() {
+    $args = array(
+            'post_type'      => 'destination',
+            'post_status'        => 'publish',
+            'posts_per_page' => 12,
+            'orderby'        => 'menu_order',
+            'order'          => 'ASC'
+    );
+
+    $query = new WP_Query($args);
+    if (!$query->have_posts()) return '';
+
+    ob_start(); // Start output buffering
+    ?>
+    <div class="flat-home-destinations">
+        <div class="home-destination-flickity-slider">
+            <?php
+            while ($query->have_posts()) : $query->the_post();
+                // Load the template file for each post
+                get_template_part('template-parts/content', 'home-destination');
+            endwhile;
+            ?>
+        </div>
+    </div>
+    <?php
+    wp_reset_postdata();
+    return ob_get_clean(); // Return the buffered content
+}
+add_shortcode('home_destination_slider', 'kandoo_home_destinations_slider');
+
+function kandoo_home_search_form() {
+    ob_start();
+    ?>
+    <form class="form is-ready" id="flat-home-header-form" action="<?php echo esc_url(home_url('/trips')); ?>" method="get">
+        <div class="fieldset">
+            <div class="filters">
+                <div class="filter is-xselect is-destination">
+                    <div class="front-components-x-select xselect" tabindex="0" aria-hidden="true">
+                        <div class="main">
+                            <input type="hidden" name="destination" value="">
+                            <span class="label">Destination</span>
+                            <span class="value">Choose a destination</span>
+                        </div>
+                        <div class="selector">
+                            <div class="search">
+                                <input type="text" value="" placeholder="Search">
+                            </div>
+                            <ul class="options ps ps--active-y">
+
+                                <?php
+                                $destinations = get_posts(['post_type' => 'destination', 'numberposts' => -1, 'orderby' => 'title', 'order' => 'ASC']);
+                                foreach ($destinations as $dest) {
+                                    echo '<li class="front-components-x-select-option" data-value="' . $dest->ID . '"><span class="label">' . get_the_title($dest->ID) . '</span></li>';
+                                }
+                                ?>
+                                <div class="ps__rail-x" style="left: 0px; bottom: 0px;">
+                                    <div class="ps__thumb-x" tabindex="0" style="left: 0px; width: 0px;"></div>
+                                </div>
+                                <div class="ps__rail-y" style="top: 0px; right: 0px; height: 300px;">
+                                    <div class="ps__thumb-y" tabindex="0" style="top: 0px; height: 60px;"></div>
+                                </div>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="filter is-xmonth is-month">
+                    <div class="front-components-x-month xmonth" tabindex="0" aria-hidden="true">
+                        <div class="main has-label">
+                            <input type="hidden" name="months[]" value="">
+                            <span class="label">Departure month</span>
+                            <span class="value">Whenever</span>
+                        </div>
+                        <div class="selector">
+                            <div class="calendar">
+                                <div class="row">
+                                    <div class="month " data-month="1"><span class="label">January</span></div>
+                                    <div class="month " data-month="2"><span class="label">February</span></div>
+                                    <div class="month " data-month="3"><span class="label">March</span></div>
+                                </div>
+                                <div class="row">
+                                    <div class="month " data-month="4"><span class="label">April</span></div>
+                                    <div class="month " data-month="5"><span class="label">May</span></div>
+                                    <div class="month " data-month="6"><span class="label">June</span></div>
+                                </div>
+                                <div class="row">
+                                    <div class="month " data-month="7"><span class="label">July</span></div>
+                                    <div class="month " data-month="8"><span class="label">August</span></div>
+                                    <div class="month " data-month="9"><span class="label">September</span></div>
+                                </div>
+                                <div class="row">
+                                    <div class="month " data-month="10"><span class="label">October</span></div>
+                                    <div class="month " data-month="11"><span class="label">November</span></div>
+                                    <div class="month " data-month="12"><span class="label">December</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="filter is-xselect is-theme">
+                    <div class="front-components-x-select xselect" tabindex="0" aria-hidden="true">
+                        <div class="main"><input type="hidden" name="theme" value="">
+                            <span class="label">Experiences</span>
+                            <span class="value">Whatever</span>
+                        </div>
+                        <div class="selector">
+                            <div class="search">
+                                <input type="text" value="" placeholder="Search">
+                            </div>
+                            <ul class="options ps">
+                                <?php
+                                $experiences = get_terms(['taxonomy' => 'experience', 'hide_empty' => false]);
+                                foreach ($experiences as $exp) {
+                                    echo '<li class="front-components-x-select-option" data-value="' . $exp->term_id . '"><span class="label">' . $exp->name . '</span></li>';
+                                }
+                                ?>
+                                <div class="ps__rail-x" style="left: 0px; bottom: 0px;">
+                                    <div class="ps__thumb-x" tabindex="0" style="left: 0px; width: 0px;"></div>
+                                </div>
+                                <div class="ps__rail-y" style="top: 0px; right: 0px;">
+                                    <div class="ps__thumb-y" tabindex="0" style="top: 0px; height: 0px;"></div>
+                                </div>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="filter is-keyword">
+                    <div class="main">
+                        <input type="text" name="keyword" placeholder="Enter search term" autocomplete="off">
+                    </div>
+                </div>
+            </div>
+
+            <button class="submit" type="submit">
+                <span class="label">Search</span>
+                <span class="counter trip-count-display">Calculating...</span>
+            </button>
+        </div>
+    </form>
+    <?php
+    return ob_get_clean();
+}
+add_shortcode('home_search_form', 'kandoo_home_search_form');
+
+add_action('wp_ajax_get_trip_count', 'ajax_get_trip_count');
+add_action('wp_ajax_nopriv_get_trip_count', 'ajax_get_trip_count');
+
+function ajax_get_trip_count() {
+    $destination = isset($_POST['destination']) ? $_POST['destination'] : '';
+    $theme = isset($_POST['theme']) ? $_POST['theme'] : '';
+
+    $args = array(
+            'post_type' => 'adventure', // Ensure your post type slug is 'trip'
+            'posts_per_page' => -1,
+            'fields' => 'ids',
+    );
+
+    // Meta Query for Destination (if stored as post meta)
+    if ($destination) {
+        $args['meta_query'][] = array(
+                'relation' => 'AND',
+                'key' => 'destination_object',
+                'value' => $destination,
+                'compare' => '='
+        );
+    }
+
+    // Tax Query for Experience
+    if ($theme && !empty($theme)) {
+        $args['tax_query'][] = array(
+                'relation' => 'AND',
+                'taxonomy' => 'experience',
+                'field'    => 'term_id',
+                'terms'    => $theme,
+        );
+    }
+
+    $query = new WP_Query($args);
+    echo $query->found_posts . ' trips';
+    wp_die();
+}
+
+/**
+ * Populate the Destination select field on the enquiry form
+ */
+add_filter( 'elementor_pro/forms/render/item/select', function( $field, $field_index, $form ) {
+
+    $form_settings = $form->get_settings();
+    if ( 'enquiry_form' !== $form_settings['form_id'] ) {
+        return $field;
+    }
+
+    //Handle Destination field
+    if ( 'destination' === $field['custom_id'] ) {
+
+        $posts = get_posts([
+                'post_type' => 'destination',
+                'post_status' => 'publish',
+                'posts_per_page' => -1,
+                'orderby' => 'title',
+                'order' => 'ASC',
+        ]);
+
+        if (empty($posts)) {
+            return $field;
+        }
+
+        //  Clear existing options and add the posts
+        $options = [];
+        $options[] = 'Select a destination|'; //empty option
+        foreach ($posts as $post) {
+            $options[] = $post->post_title . '|' . $post->ID;
+        }
+
+        $field['field_options'] = implode("\n", $options);
+
+    }
+
+    // Handle Country of Residence
+    if ( 'country_of_residence' === $field['custom_id'] ) {
+
+        $countries = [
+                "Afghanistan",
+                "Åland Islands",
+                "Albania",
+                "Algeria",
+                "American Samoa",
+                "Andorra",
+                "Angola",
+                "Anguilla",
+                "Antarctica",
+                "Antigua and Barbuda",
+                "Argentina",
+                "Armenia",
+                "Aruba",
+                "Australia",
+                "Austria",
+                "Azerbaijan",
+                "Bahamas (the)",
+                "Bahrain",
+                "Bangladesh",
+                "Barbados",
+                "Belarus",
+                "Belgium",
+                "Belize",
+                "Benin",
+                "Bermuda",
+                "Bhutan",
+                "Bolivia (Plurinational State of)",
+                "Bonaire, Sint Eustatius and Saba",
+                "Bosnia and Herzegovina",
+                "Botswana",
+                "Bouvet Island",
+                "Brazil",
+                "British Indian Ocean Territory (the)",
+                "Brunei Darussalam",
+                "Bulgaria",
+                "Burkina Faso",
+                "Burundi",
+                "Cabo Verde",
+                "Cambodia",
+                "Cameroon",
+                "Canada",
+                "Cayman Islands (the)",
+                "Central African Republic (the)",
+                "Chad",
+                "Chile",
+                "China",
+                "Christmas Island",
+                "Cocos (Keeling) Islands (the)",
+                "Colombia",
+                "Comoros (the)",
+                "Congo (the Democratic Republic of the)",
+                "Congo (the)",
+                "Cook Islands (the)",
+                "Costa Rica",
+                "Croatia",
+                "Cuba",
+                "Curaçao",
+                "Cyprus",
+                "Czechia",
+                "Côte d'Ivoire",
+                "Denmark",
+                "Djibouti",
+                "Dominica",
+                "Dominican Republic (the)",
+                "Ecuador",
+                "Egypt",
+                "El Salvador",
+                "Equatorial Guinea",
+                "Eritrea",
+                "Estonia",
+                "Eswatini",
+                "Ethiopia",
+                "Falkland Islands (the) [Malvinas]",
+                "Faroe Islands (the)",
+                "Fiji",
+                "Finland",
+                "France",
+                "French Guiana",
+                "French Polynesia",
+                "French Southern Territories (the)",
+                "Gabon",
+                "Gambia (the)",
+                "Georgia",
+                "Germany",
+                "Ghana",
+                "Gibraltar",
+                "Greece",
+                "Greenland",
+                "Grenada",
+                "Guadeloupe",
+                "Guam",
+                "Guatemala",
+                "Guernsey",
+                "Guinea",
+                "Guinea-Bissau",
+                "Guyana",
+                "Haiti",
+                "Heard Island and McDonald Islands",
+                "Holy See (the)",
+                "Honduras",
+                "Hong Kong",
+                "Hungary",
+                "Iceland",
+                "India",
+                "Indonesia",
+                "Iran (Islamic Republic of)",
+                "Iraq",
+                "Ireland",
+                "Isle of Man",
+                "Israel",
+                "Italy",
+                "Jamaica",
+                "Japan",
+                "Jersey",
+                "Jordan",
+                "Kazakhstan",
+                "Kenya",
+                "Kiribati",
+                "Korea (the Democratic People's Republic of)",
+                "Korea (the Republic of)",
+                "Kuwait",
+                "Kyrgyzstan",
+                "Lao People's Democratic Republic (the)",
+                "Latvia",
+                "Lebanon",
+                "Lesotho",
+                "Liberia",
+                "Libya",
+                "Liechtenstein",
+                "Lithuania",
+                "Luxembourg",
+                "Macao",
+                "Madagascar",
+                "Malawi",
+                "Malaysia",
+                "Maldives",
+                "Mali",
+                "Malta",
+                "Marshall Islands (the)",
+                "Martinique",
+                "Mauritania",
+                "Mauritius",
+                "Mayotte",
+                "Mexico",
+                "Micronesia (Federated States of)",
+                "Moldova (the Republic of)",
+                "Monaco",
+                "Mongolia",
+                "Montenegro",
+                "Montserrat",
+                "Morocco",
+                "Mozambique",
+                "Myanmar",
+                "Namibia",
+                "Nauru",
+                "Nepal",
+                "Netherlands (the)",
+                "New Caledonia",
+                "New Zealand",
+                "Nicaragua",
+                "Niger (the)",
+                "Nigeria",
+                "Niue",
+                "Norfolk Island",
+                "Northern Mariana Islands (the)",
+                "Norway",
+                "Oman",
+                "Pakistan",
+                "Palau",
+                "Palestine, State of",
+                "Panama",
+                "Papua New Guinea",
+                "Paraguay",
+                "Peru",
+                "Philippines (the)",
+                "Pitcairn",
+                "Poland",
+                "Portugal",
+                "Puerto Rico",
+                "Qatar",
+                "Republic of North Macedonia",
+                "Romania",
+                "Russian Federation (the)",
+                "Rwanda",
+                "Réunion",
+                "Saint Barthélemy",
+                "Saint Helena, Ascension and Tristan da Cunha",
+                "Saint Kitts and Nevis",
+                "Saint Lucia",
+                "Saint Martin (French part)",
+                "Saint Pierre and Miquelon",
+                "Saint Vincent and the Grenadines",
+                "Samoa",
+                "San Marino",
+                "Sao Tome and Principe",
+                "Saudi Arabia",
+                "Senegal",
+                "Serbia",
+                "Seychelles",
+                "Sierra Leone",
+                "Singapore",
+                "Sint Maarten (Dutch part)",
+                "Slovakia",
+                "Slovenia",
+                "Solomon Islands",
+                "Somalia",
+                "South Africa",
+                "South Georgia and the South Sandwich Islands",
+                "South Sudan",
+                "Spain",
+                "Sri Lanka",
+                "Sudan (the)",
+                "Suriname",
+                "Svalbard and Jan Mayen",
+                "Sweden",
+                "Switzerland",
+                "Syrian Arab Republic",
+                "Taiwan (Province of China)",
+                "Tajikistan",
+                "Tanzania, United Republic of",
+                "Thailand",
+                "Timor-Leste",
+                "Togo",
+                "Tokelau",
+                "Tonga",
+                "Trinidad and Tobago",
+                "Tunisia",
+                "Turkey",
+                "Turkmenistan",
+                "Turks and Caicos Islands (the)",
+                "Tuvalu",
+                "Uganda",
+                "Ukraine",
+                "United Arab Emirates (the)",
+                "United Kingdom of Great Britain and Northern Ireland (the)",
+                "United States Minor Outlying Islands (the)",
+                "United States of America (the)",
+                "Uruguay",
+                "Uzbekistan",
+                "Vanuatu",
+                "Venezuela (Bolivarian Republic of)",
+                "Viet Nam",
+                "Virgin Islands (British)",
+                "Virgin Islands (U.S.)",
+                "Wallis and Futuna",
+                "Western Sahara",
+                "Yemen",
+                "Zambia",
+                "Zimbabwe"
+        ];
+
+        sort($countries); // Keeps it alphabetical
+
+        $options = ['Select your country of residence|'];
+        foreach ( $countries as $name ) {
+            $options[] = $name . '|' . $name;
+        }
+        $field['field_options'] = implode( "\n", $options );
+    }
+
+    return $field;
+
+}, 10, 3 );
+
+/**
+ * FAQ contetnt
+ */
+function kandoo_faq_shortcode() {
+    // Check if the repeater field 'subjects' exists
+    if (!have_rows('subjects')) {
+        return '';
+    }
+
+    ob_start();
+    ?>
+    <div class="flat-help-faq" vocab="https://schema.org/" typeof="FAQPage">
+        <?php while (have_rows('subjects')) : the_row();
+            $subject_title = get_sub_field('title');
+            ?>
+            <div class="section">
+                <h2 class="faq-subject-heading heading" style="cursor: pointer;">
+                    <?php echo esc_html($subject_title); ?>
+                </h2>
+
+                <ul class="questions">
+                    <?php if (have_rows('questions')) : ?>
+                        <?php while (have_rows('questions')) : the_row();
+                            $question = get_sub_field('question');
+                            $answer = get_sub_field('answer');
+                            ?>
+                            <li class="question" property="mainEntity" typeof="Question">
+                                <h3 class="heading" property="name"><?php echo esc_html($question); ?></h3>
+                                <div class="answer" property="acceptedAnswer" typeof="Answer">
+                                    <div class="content is-rt" property="text">
+                                        <?php echo wp_kses_post($answer); ?>
+                                    </div>
+                                </div>
+                            </li>
+                        <?php endwhile; ?>
+                    <?php endif; ?>
+                </ul>
+            </div>
+        <?php endwhile; ?>
+    </div>
+
+    <script>
+        jQuery(document).ready(function($) {
+            // Toggle the Subject Sections
+            $('.faq-subject-heading').on('click', function() {
+                $(this).parent('.section').toggleClass('is-visible');
+            });
+
+            // Toggle the Individual Questions
+            $('.question .heading').on('click', function() {
+                $(this).parent('.question').toggleClass('is-active');
+            });
+        });
+    </script>
+    <?php
+    return ob_get_clean();
+}
+add_shortcode('kandoo_faq', 'kandoo_faq_shortcode');
+
+function kandoo_partner_project_content_shortcode($atts) {
+    // Attributes: field="partners_repeater_name"
+    $a = shortcode_atts(array(
+            'field' => '',
+    ), $atts);
+
+    if (empty($a['field']) || !have_rows($a['field'])) {
+        return '';
+    }
+
+    ob_start();
+    ?>
+        <div class="content is-rt">
+            <?php
+            while (have_rows($a['field'])) : the_row();
+                $title    = get_sub_field('title');
+                $page_url = get_sub_field('page_url');
+                $logo     = get_sub_field('logo');
+                $text     = get_sub_field('text');
+                ?>
+                <div class="repeater-item-row">
+
+                    <div class="item-logo-col">
+                        <?php if ($logo) :
+                            $logo_url = is_array($logo) ? $logo['url'] : (is_numeric($logo) ? wp_get_attachment_url($logo) : $logo);
+                            $logo_alt = is_array($logo) ? $logo['alt'] : '';
+                            ?>
+                            <div class="logo-wrapper">
+                                <?php if ($page_url) : ?><a href="<?php echo esc_url($page_url); ?>"><?php endif; ?>
+                                    <img src="<?php echo esc_url($logo_url); ?>" alt="<?php echo esc_attr($logo_alt); ?>">
+                                    <?php if ($page_url) : ?></a><?php endif; ?>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="item-content-col">
+                        <?php if ($title) : ?>
+                            <h3>
+                                <?php if ($page_url) : ?><a href="<?php echo esc_url($page_url); ?>"><?php endif; ?>
+                                    <b><?php echo esc_html($title); ?></b>
+                                    <?php if ($page_url) : ?></a><?php endif; ?>
+                            </h3>
+                        <?php endif; ?>
+
+                        <?php if ($text) : ?>
+                            <div class="item-description">
+                                <?php echo wp_kses_post($text); ?>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+
+                </div>
+            <?php endwhile; ?>
+        </div>
+    <?php
+    return ob_get_clean();
+}
+add_shortcode('kandoo_partner_project_repeater', 'kandoo_partner_project_content_shortcode');
+
+function kandoo_trip_price_shortcode() {
+    $post_id = get_the_ID();
+    $usd = get_field('from_price_usd', $post_id);
+    $gbp = get_field('from_price_gbp', $post_id);
+
+    $usd_fmt = $usd ? '$' . number_format($usd) : '';
+    $gbp_fmt = $gbp ? '£' . number_format($gbp) : '';
+
+    ob_start();
+    ?>
+    <div class="min-price">
+        <span class="label">from</span>
+        <div class="content">
+            <span class="price price-usd"><?php echo $usd_fmt; ?></span>
+            <span class="price price-gbp"><?php echo $gbp_fmt; ?></span>
+        </div>
+    </div>
+    <?php
+    return ob_get_clean();
+}
+add_shortcode('trip_price', 'kandoo_trip_price_shortcode');
+
 /** Includes */
 $mega_menu_functions_path = get_stylesheet_directory() . '/functions-mega-menu.php';
 if ( file_exists( $mega_menu_functions_path ) ) {
@@ -349,4 +1118,9 @@ if ( file_exists( $filters_functions_path ) ) {
 $destinations_functions_path = get_stylesheet_directory() . '/functions-destinations.php';
 if ( file_exists( $destinations_functions_path ) ) {
     require_once $destinations_functions_path;
+}
+
+$about_us_functions_path = get_stylesheet_directory() . '/functions-about-us.php';
+if ( file_exists( $about_us_functions_path ) ) {
+    require_once $about_us_functions_path;
 }

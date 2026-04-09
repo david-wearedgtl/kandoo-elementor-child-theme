@@ -473,104 +473,104 @@ add_action('generate_rewrite_rules', function($wp_rewrite) {
  * Usage: [dest_url path="local-team"]
  * Usage: [dest_url] (Returns base destination URL)
  */
-//add_shortcode('dest_url', function($atts) {
-//    $atts = shortcode_atts([
-//            'path' => '',
-//    ], $atts);
-//
-//    $post_id = get_the_ID();
-//    if (!$post_id) return '#';
-//
-//    $base_url = get_permalink($post_id);
-//
-//    // Ensure the base URL ends with a slash before appending path
-//    $base_url = user_trailingslashit($base_url);
-//
-//    if (empty($atts['path'])) {
-//        return $base_url;
-//    }
-//
-//    // Append path and ensure it also has a trailing slash
-//    return user_trailingslashit($base_url . ltrim($atts['path'], '/'));
-//});
-//
-///**
-// * Shortcode to handle the destination content switch and inner template layout.
-// */
-//add_shortcode('destination_content_switcher', function() {
-//    $destination_id = get_queried_object_id();
-//
-//    $is_guide = get_query_var('guide');
-//
-//    $current_url = $_SERVER['REQUEST_URI'];
-//    $is_team = (strpos($current_url, '/local-team') !== false);
-//
-//    // Use the saved template IDs for the relevant content
-//    $trips_id = 252;
-//    $about_id = 254;
-//    $team_id  = 371;
-//
-//    $template_id = $trips_id; // Default
-//
-//    if ( $is_guide ) {
-//        $template_id = $about_id;
-//    } elseif ( $is_team ) {
-//        $template_id = $team_id;
-//    }
-//
-//    //Save the current post state
-//    global $post;
-//    $original_post = $post;
-//
-//    // Manually fetch the Destination post object and set it as global
-//    $post = get_post($destination_id);
-//
-//    setup_postdata($post);
-//
-//    $content = \Elementor\Plugin::instance()->frontend->get_builder_content_for_display( $template_id );
-//
-//    // Restore the original post state to avoid breaking the rest of the page
-//    $post = $original_post;
-//    setup_postdata($post);
-//    wp_reset_postdata();
-//
-//    return $content;
-//});
-//
-///**
-// * Content Switcher for "About the Destination" content
-// */
-//add_shortcode('destination_sub_switcher', function() {
-//    $section = get_query_var('guide');
-//
-//    // Default to 'summary' if the URL is just /guide/ or /guide/summary/
-//    if (empty($section)) $section = 'summary';
-//
-//    // Map the URL slugs to your 5 specific Elementor Template IDs
-//    $sub_templates = [
-//            'summary'               => 302,
-//            'practical-information' => 333,
-//            'when-to-go'            => 344,
-//            'what-to-see'           => 346,
-//            'faq'                   => 347
-//    ];
-//
-//    $template_id = isset($sub_templates[$section]) ? $sub_templates[$section] : $sub_templates['summary'];
-//
-//    // Force context so ACF fields within these sub-templates see the Destination post
-//    $destination_id = get_queried_object_id();
-//    global $post;
-//    $original_post = $post;
-//    $post = get_post($destination_id);
-//    setup_postdata($post);
-//
-//    $content = \Elementor\Plugin::instance()->frontend->get_builder_content_for_display($template_id);
-//
-//    wp_reset_postdata();
-//    $post = $original_post;
-//
-//    return $content;
-//});
+add_shortcode('dest_url', function($atts) {
+    $atts = shortcode_atts([
+            'path' => '',
+    ], $atts);
+
+    $post_id = get_the_ID();
+    if (!$post_id) return '#';
+
+    $base_url = get_permalink($post_id);
+
+    // Ensure the base URL ends with a slash before appending path
+    $base_url = user_trailingslashit($base_url);
+
+    if (empty($atts['path'])) {
+        return $base_url;
+    }
+
+    // Append path and ensure it also has a trailing slash
+    return user_trailingslashit($base_url . ltrim($atts['path'], '/'));
+});
+
+/**
+ * Shortcode to handle the destination content switch and inner template layout.
+ */
+add_shortcode('destination_content_switcher', function() {
+    $destination_id = get_queried_object_id();
+
+    $is_guide = get_query_var('guide');
+
+    $current_url = $_SERVER['REQUEST_URI'];
+    $is_team = (strpos($current_url, '/local-team') !== false);
+
+    // Use the saved template IDs for the relevant content
+    $trips_id = 252;
+    $about_id = 254;
+    $team_id  = 371;
+
+    $template_id = $trips_id; // Default
+
+    if ( $is_guide ) {
+        $template_id = $about_id;
+    } elseif ( $is_team ) {
+        $template_id = $team_id;
+    }
+
+    //Save the current post state
+    global $post;
+    $original_post = $post;
+
+    // Manually fetch the Destination post object and set it as global
+    $post = get_post($destination_id);
+
+    setup_postdata($post);
+
+    $content = \Elementor\Plugin::instance()->frontend->get_builder_content_for_display( $template_id );
+
+    // Restore the original post state to avoid breaking the rest of the page
+    $post = $original_post;
+    setup_postdata($post);
+    wp_reset_postdata();
+
+    return $content;
+});
+
+/**
+ * Content Switcher for "About the Destination" content
+ */
+add_shortcode('destination_sub_switcher', function() {
+    $section = get_query_var('guide');
+
+    // Default to 'summary' if the URL is just /guide/ or /guide/summary/
+    if (empty($section)) $section = 'summary';
+
+    // Map the URL slugs to your 5 specific Elementor Template IDs
+    $sub_templates = [
+            'summary'               => 302,
+            'practical-information' => 333,
+            'when-to-go'            => 344,
+            'what-to-see'           => 346,
+            'faq'                   => 347
+    ];
+
+    $template_id = isset($sub_templates[$section]) ? $sub_templates[$section] : $sub_templates['summary'];
+
+    // Force context so ACF fields within these sub-templates see the Destination post
+    $destination_id = get_queried_object_id();
+    global $post;
+    $original_post = $post;
+    $post = get_post($destination_id);
+    setup_postdata($post);
+
+    $content = \Elementor\Plugin::instance()->frontend->get_builder_content_for_display($template_id);
+
+    wp_reset_postdata();
+    $post = $original_post;
+
+    return $content;
+});
 
 /**
  * Automatically highlight the active Destination Tab based on URL
