@@ -26,10 +26,10 @@ $destination_name = get_the_title();
 
         <div class="actions flat-home-destinations-actions">
             <a class="action action-prev-home" href="javascript:void(0)">
-                <svg class="icon"><use xlink:href="/wp-content/svg/icons.svg?v=1773825577#icon-fleche-gauche"></use></svg>
+                <svg class="icon"><use xlink:href="/wp-content/img/svg/icons.svg?v=1773825577#icon-fleche-gauche"></use></svg>
             </a>
             <a class="action action-next-home" href="javascript:void(0)">
-                <svg class="icon"><use xlink:href="/wp-content/svg/icons.svg?v=1773825577#icon-fleche-droite"></use></svg>
+                <svg class="icon"><use xlink:href="/wp-content/img/svg/icons.svg?v=1773825577#icon-fleche-droite"></use></svg>
             </a>
         </div>
     </div>

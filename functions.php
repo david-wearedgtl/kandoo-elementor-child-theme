@@ -95,6 +95,8 @@ add_action('pre_get_posts', function($query) {
 // Register 'view' so Elementor/PHP can see it
 add_filter('query_vars', function($vars) {
     $vars[] = 'view';
+    $vars[] = 'destination_id';
+    $vars[] = 'trip_code';
     return $vars;
 });
 
@@ -352,7 +354,7 @@ add_filter('acf/format_value/name=area_in_km_squared', function($value, $post_id
  * filter_slug:     Specific slug to find in the related list (e.g. 'caucasus')
  * size:            'thumbnail', 'medium', 'large', 'full' (default: 'full')
  */
-add_shortcode('get_related_data', function($atts) {
+function kandoo_get_related_data($atts) {
     $a = shortcode_atts(array(
             'relation_field' => '',
             'lookup_field'   => '',
@@ -360,9 +362,10 @@ add_shortcode('get_related_data', function($atts) {
             'index'          => 0, // Default to first
             'filter_slug'    => '',
             'size'           => 'full',
+            'post_id'        => get_the_ID()
     ), $atts);
-
-    $related = get_field($a['relation_field']);
+    
+    $related = get_field($a['relation_field'],$a['post_id']);
     if (empty($related)) return '';
 
     // Standardize to an Array
@@ -415,8 +418,8 @@ add_shortcode('get_related_data', function($atts) {
     }
 
     return $value;
-});
-
+};
+add_shortcode('get_related_data', 'kandoo_get_related_data');
 function get_primary_experience_shortcode() {
     $post_id = get_the_ID();
     $taxonomy = 'experience';
@@ -971,10 +974,13 @@ function kandoo_faq_shortcode() {
     ob_start();
     ?>
     <div class="flat-help-faq" vocab="https://schema.org/" typeof="FAQPage">
-        <?php while (have_rows('subjects')) : the_row();
+        <?php $first_row = true;
+            while (have_rows('subjects')) : the_row();
             $subject_title = get_sub_field('title');
+
             ?>
-            <div class="section">
+            <div class="section <?php echo $first_row?'is-visible':''; ?>">
+                <?php $first_row = false; ?>
                 <h2 class="faq-subject-heading heading" style="cursor: pointer;">
                     <?php echo esc_html($subject_title); ?>
                 </h2>
@@ -1077,29 +1083,64 @@ function kandoo_partner_project_content_shortcode($atts) {
 }
 add_shortcode('kandoo_partner_project_repeater', 'kandoo_partner_project_content_shortcode');
 
-function kandoo_trip_price_shortcode() {
-    $post_id = get_the_ID();
-    $usd = get_field('from_price_usd', $post_id);
-    $gbp = get_field('from_price_gbp', $post_id);
+function kandoo_destination_local_team_link($atts){
+    $a = shortcode_atts(array(
+            'destination_post_id' => false
+    ), $atts);
 
-    $usd_fmt = $usd ? '$' . number_format($usd) : '';
-    $gbp_fmt = $gbp ? '£' . number_format($gbp) : '';
+    if ($a['destination_post_id']) {
+        return get_permalink($a['destination_post_id']) . 'local-team/';
+    }
 
-    ob_start();
-    ?>
-    <div class="min-price">
-        <span class="label">from</span>
-        <div class="content">
-            <span class="price price-usd"><?php echo $usd_fmt; ?></span>
-            <span class="price price-gbp"><?php echo $gbp_fmt; ?></span>
-        </div>
-    </div>
-    <?php
-    return ob_get_clean();
+    return '';
 }
-add_shortcode('trip_price', 'kandoo_trip_price_shortcode');
+add_shortcode('kandoo_local_team_link', 'kandoo_destination_local_team_link');
+function truncate($text, $length = 100) {
+    if (mb_strlen($text) <= $length) {
+        return $text;
+    }
+
+    $truncated = mb_substr($text, 0, $length);
+
+    // Find last space safely
+    $lastSpace = mb_strrpos($truncated, ' ');
+    if ($lastSpace !== false) {
+        $truncated = mb_substr($truncated, 0, $lastSpace);
+    }
+
+    return $truncated . '...';
+}
+
+function get_adventure_by_code($code = '') {
+    if (empty($code)) return false;
+
+    $args = [
+            'post_type'      => 'adventure',
+            'posts_per_page' => 1,
+            'meta_query'     => [
+                    [
+                            'key'   => 'trip_code',
+                            'value' => $code,
+                            'compare' => '='
+                    ]
+            ]
+    ];
+
+    $query = new WP_Query($args);
+
+    if ($query->have_posts()) {
+        return $query->posts[0];
+    }
+
+    return false;
+}
 
 /** Includes */
+$home_functions_path = get_stylesheet_directory() . '/functions-home.php';
+if ( file_exists( $home_functions_path ) ) {
+    require_once $home_functions_path;
+}
+
 $mega_menu_functions_path = get_stylesheet_directory() . '/functions-mega-menu.php';
 if ( file_exists( $mega_menu_functions_path ) ) {
     require_once $mega_menu_functions_path;
@@ -1123,4 +1164,14 @@ if ( file_exists( $destinations_functions_path ) ) {
 $about_us_functions_path = get_stylesheet_directory() . '/functions-about-us.php';
 if ( file_exists( $about_us_functions_path ) ) {
     require_once $about_us_functions_path;
+}
+
+$trip_functions_path = get_stylesheet_directory() . '/functions-trips.php';
+if ( file_exists( $trip_functions_path ) ) {
+    require_once $trip_functions_path;
+}
+
+$enquiry_functions_path = get_stylesheet_directory() . '/functions-enquiry-page.php';
+if ( file_exists( $enquiry_functions_path ) ) {
+    require_once $enquiry_functions_path;
 }
